@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="婚礼费用计算器：按城市、人数、桌数和预算档位快速生成婚礼预算清单、供应商参考与导出报表。">
+  <meta name="theme-color" content="#f4a7c2">
+  <title>婚礼费用计算器</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Wedding Budget Planner</p>
+        <h1>婚礼费用计算器</h1>
+        <p class="hero-text">
+          适合婚礼筹备小白的桌面端网页工具。选择城市、人数、桌数和预算档位后，
+          系统会自动生成婚礼费用清单、供应商参考、花费占比和可导出的预算表。
+        </p>
+        <div class="hero-tags" id="coverageTags"></div>
+      </div>
+
+      <aside class="hero-card">
+        <h2>预算速览</h2>
+        <div class="quick-summary">
+          <div>
+            <span>婚礼城市</span>
+            <strong id="quickCity">-</strong>
+          </div>
+          <div>
+            <span>预计总花费</span>
+            <strong id="quickTotal">¥0</strong>
+          </div>
+          <div>
+            <span>已选项目</span>
+            <strong id="quickItems">0 项</strong>
+          </div>
+          <div>
+            <span>预算层级</span>
+            <strong id="quickBudgetBand">主流婚礼</strong>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <button id="scrollToPlanner" class="secondary-button" type="button">开始配置预算</button>
+          <button id="savePlanButton" class="ghost-button" type="button">保存当前方案</button>
+        </div>
+      </aside>
+    </header>
+
+    <section class="overview-strip panel">
+      <div class="mini-stat">
+        <span>覆盖项目</span>
+        <strong id="categoryCount">0</strong>
+      </div>
+      <div class="mini-stat">
+        <span>支持城市</span>
+        <strong id="cityCount">0</strong>
+      </div>
+      <div class="mini-stat">
+        <span>适配设备</span>
+        <strong>电脑优先 / 手机兼容</strong>
+      </div>
+      <div class="mini-stat">
+        <span>上线方式</span>
+        <strong>静态网页可部署</strong>
+      </div>
+    </section>
+
+    <main class="main-grid">
+      <section class="panel planner-panel" id="planner">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Step 1</p>
+            <h2>基础设置</h2>
+            <p class="section-note">先设定婚礼规模、风格与所在城市，系统会联动城市价格系数。</p>
+          </div>
+        </div>
+
+        <div class="planner-top">
+          <label class="field">
+            <span>举办城市</span>
+            <select id="citySelect"></select>
+          </label>
+          <label class="field">
+            <span>来宾人数</span>
+            <input id="guestCount" type="number" min="20" step="10" value="180">
+          </label>
+          <label class="field">
+            <span>婚礼桌数</span>
+            <input id="tableCount" type="number" min="2" step="1" value="18">
+          </label>
+          <label class="field">
+            <span>婚礼风格</span>
+            <select id="styleSelect"></select>
+          </label>
+        </div>
+
+        <section class="preset-panel">
+          <div class="preset-header">
+            <div>
+              <h3>一键预算方案</h3>
+              <p>适合不想逐项细调的用户，先选整体方向再微调。</p>
+            </div>
+          </div>
+          <div class="preset-buttons">
+            <button class="preset-button" data-preset="budget">省钱版</button>
+            <button class="preset-button" data-preset="mainstream">主流版</button>
+            <button class="preset-button" data-preset="premium">高配版</button>
+          </div>
+        </section>
+
+        <div class="planner-tools">
+          <button id="resetButton" class="ghost-button" type="button">恢复默认</button>
+          <button id="loadPlanButton" class="ghost-button" type="button">读取已保存方案</button>
+          <button id="printButton" class="secondary-button" type="button">打印 / 另存为 PDF</button>
+          <button id="exportButton" class="primary-button" type="button">导出预算清单</button>
+        </div>
+
+        <div class="panel-header spaced">
+          <div>
+            <p class="eyebrow">Step 2</p>
+            <h2>详细费用分项</h2>
+            <p class="section-note">分组整理婚前筹备、服饰造型、婚宴接待、现场仪式、礼品后勤，尽量不遗漏常见支出。</p>
+          </div>
+        </div>
+
+        <div class="legend-row">
+          <span class="legend-pill accent-pink">白底为主</span>
+          <span class="legend-pill accent-green">马卡龙点缀</span>
+          <span class="legend-pill accent-blue">桌面端信息完整</span>
+        </div>
+
+        <div id="groupedCategories" class="grouped-categories"></div>
+      </section>
+
+      <aside class="sidebar">
+        <section class="panel summary-panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Step 3</p>
+              <h2>预算总览</h2>
+              <p class="section-note">自动汇总总预算、单桌均价、高花费项目与分组占比。</p>
+            </div>
+          </div>
+
+          <div class="summary-total">
+            <span>总预算估算</span>
+            <strong id="grandTotal">¥0</strong>
+            <p id="budgetHint" class="budget-hint">当前预算适合主流婚礼配置。</p>
+          </div>
+
+          <div class="summary-meta">
+            <div>
+              <span>启用项目</span>
+              <strong id="selectedCount">0 项</strong>
+            </div>
+            <div>
+              <span>单桌均价</span>
+              <strong id="perTableCost">¥0</strong>
+            </div>
+          </div>
+
+          <div class="top-costs">
+            <h3>花费最高的 3 项</h3>
+            <div id="topCostList" class="top-cost-list"></div>
+          </div>
+
+          <div class="allocation-panel">
+            <h3>分组花费占比</h3>
+            <div id="allocationList" class="allocation-list"></div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>项目</th>
+                  <th>档位</th>
+                  <th>小计</th>
+                </tr>
+              </thead>
+              <tbody id="summaryTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel checklist-panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Step 4</p>
+              <h2>婚礼检查单</h2>
+              <p class="section-note">辅助你确认是否把常见项目都算进去了。</p>
+            </div>
+          </div>
+          <div id="checklistList" class="checklist-list"></div>
+        </section>
+
+        <section class="panel supplier-panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Step 5</p>
+              <h2>供应商参考</h2>
+              <p class="section-note">根据项目类型展示本地供应商方向，可作为后续替换为真实商家数据的入口。</p>
+            </div>
+          </div>
+          <div id="supplierList" class="supplier-list"></div>
+        </section>
+
+        <section class="panel launch-panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Launch Ready</p>
+              <h2>上线准备</h2>
+            </div>
+          </div>
+          <ul class="launch-list">
+            <li>纯静态前端，无需后端即可先上线。</li>
+            <li>适合部署到 Vercel、Netlify、GitHub Pages。</li>
+            <li>后续可接真实供应商库、登录系统、报价单下载。</li>
+          </ul>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <template id="groupTemplate">
+    <section class="cost-group">
+      <div class="cost-group-head">
+        <div>
+          <p class="group-kicker"></p>
+          <h3 class="group-title"></h3>
+        </div>
+        <p class="group-note"></p>
+      </div>
+      <div class="category-grid"></div>
+    </section>
+  </template>
+
+  <template id="categoryTemplate">
+    <article class="category-card">
+      <div class="category-card-head">
+        <div>
+          <div class="category-heading-row">
+            <h4 class="category-title"></h4>
+            <span class="category-badge"></span>
+          </div>
+          <p class="category-note"></p>
+        </div>
+        <label class="toggle">
+          <input class="category-toggle" type="checkbox" checked>
+          <span>启用</span>
+        </label>
+      </div>
+
+      <div class="category-controls">
+        <label class="field compact">
+          <span>预算档位</span>
+          <select class="tier-select"></select>
+        </label>
+        <label class="field compact multiplier-field">
+          <span>数量 / 系数</span>
+          <input class="multiplier-input" type="number" min="1" step="1" value="1">
+        </label>
+      </div>
+
+      <div class="category-footer">
+        <span class="pricing-hint"></span>
+        <strong class="category-subtotal">¥0</strong>
+      </div>
+    </article>
+  </template>
+
+  <script src="./script.js"></script>
+</body>
+</html>
